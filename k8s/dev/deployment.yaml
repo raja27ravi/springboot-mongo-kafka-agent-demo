@@ -1,0 +1,42 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: spring-agent-demo
+  namespace: dev
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: spring-agent-demo
+  template:
+    metadata:
+      labels:
+        app: spring-agent-demo
+    spec:
+      containers:
+        - name: app
+          image: spring-agent-demo:dev
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8080
+          envFrom:
+            - configMapRef:
+                name: spring-agent-demo-config
+          volumeMounts:
+            - name: applogs
+              mountPath: /var/log/app
+          readinessProbe:
+            httpGet:
+              path: /actuator/health
+              port: 8080
+            initialDelaySeconds: 10
+            periodSeconds: 5
+          livenessProbe:
+            httpGet:
+              path: /actuator/health
+              port: 8080
+            initialDelaySeconds: 30
+            periodSeconds: 10
+      volumes:
+        - name: applogs
+          emptyDir: {}

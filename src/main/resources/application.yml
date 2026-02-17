@@ -1,0 +1,36 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: spring-agent-demo
+
+  data:
+    mongodb:
+      uri: ${MONGO_URI:mongodb://mongo:27017/agentdemo}
+
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP:redpanda:9092}
+    consumer:
+      group-id: ${KAFKA_CONSUMER_GROUP:order-audit-consumer}
+      auto-offset-reset: earliest
+    producer:
+      acks: all
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+
+app:
+  kafka:
+    topic:
+      orders: ${ORDERS_TOPIC:orders.events}
+
+logging:
+  level:
+    root: INFO
+    com.example.demo: INFO
+  file:
+    name: ${LOG_FILE:/var/log/app/app.log}
